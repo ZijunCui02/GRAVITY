@@ -41,6 +41,7 @@
 .hx[data-mode=wave] .hx-btns { gap: max(8px, calc(14px * var(--s, 1))); }
 .hx[data-mode=wave] .hx-btns .pillbtn { height: max(40px, calc(60px * var(--s, 1))); padding: 0 max(18px, calc(30px * var(--s, 1))); font-size: max(14px, calc(21px * var(--s, 1))); gap: max(6px, calc(10px * var(--s, 1))); }
 .hx[data-mode=wave] .hx-btns .pillbtn img { height: max(16px, calc(22px * var(--s, 1))); }
+.hx[data-mode=wave] .hx-btns .pillbtn svg { width: max(14px, calc(19px * var(--s, 1))); height: max(14px, calc(19px * var(--s, 1))); }
 .hx[data-mode=wave] .hx-cue { font-size: max(11px, calc(15px * var(--s, 1))); margin-top: calc(40px * var(--s, 1)); }
 
 .hx-ctl { position: absolute; right: 22px; bottom: 22px; z-index: 3; display: flex; gap: 10px; }

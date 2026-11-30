@@ -60,7 +60,8 @@
       }
       // The wall: exactly 8 x 8 clips filling the film's box below the bar, so no tile is cut at an edge and the count
       // never changes; the clips play (muted, looping) from the last wave on, and stop while the hero is out of view.
-      // Small screens play a third of them.
+      // Small screens play a third of them. Each still is the tile's background (cover): iPhone Safari draws a video
+      // poster at its own size, so a small tile showed only a corner of it.
       const tiles = [];
       if (end) {
         const grid = end.querySelector(".hx-wall"), N = order.length, M = opt.media || "";
@@ -68,7 +69,7 @@
           const c = order[i % N], w = document.createElement("video"), r = Math.floor(i / 8);
           Object.assign(w, { muted: true, loop: true, playsInline: true, preload: "none" });
           w.setAttribute("muted", ""); w.setAttribute("playsinline", "");
-          w.poster = M + c.poster; w.dataset.src = M + c.src; w.dataset.few = (r + i % 8) % 3 === 0 ? "1" : "";
+          w.style.background = "center / cover no-repeat url(\"" + M + c.poster + "\")"; w.dataset.src = M + c.src; w.dataset.few = (r + i % 8) % 3 === 0 ? "1" : "";
           grid.append(w); tiles.push(w);
         }
       }
