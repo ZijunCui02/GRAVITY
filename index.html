@@ -105,6 +105,12 @@ body { transition: background-color .3s, color .3s; }
 [data-theme=light] .bar .theme .sun { display: block; }
 h2.sec { font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.035em; line-height: 1.05; }
 @media (max-width: 900px) { .rail { grid-template-columns: repeat(4, 1fr); } .three { grid-template-columns: 1fr; } .bar nav a.h { display: none; } }
+.figs video { display: block; width: 100%; height: auto; border-radius: 14px; background: #fff; cursor: pointer; }
+.figs figure.narrow .vwrap { position: relative; max-width: 860px; margin: 0 auto; }
+.figs .snd { position: absolute; right: 12px; bottom: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #1d1d1f; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.figs .snd svg { width: 20px; height: 20px; }
+.figs .snd .on { display: none; } .figs .snd[aria-pressed="true"] .on { display: inline; } .figs .snd[aria-pressed="true"] .off { display: none; }
+.figs figure.narrow figcaption { max-width: 860px; margin: 10px auto 0; }
 </style>
 </head>
 <body>
@@ -149,8 +155,8 @@ h2.sec { font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.035em; line-heig
   <div class="wrap">
     <h2 class="sec">Method</h2>
     <div class="figs">
-      <figure><img src="img/paper/pipeline.webp" alt="Simulation pipeline" loading="lazy"><figcaption>Simulation pipeline.</figcaption></figure>
-      <figure><img src="img/paper/model.webp" alt="Architecture of GRAVITY" loading="lazy"><figcaption>Architecture of GRAVITY.</figcaption></figure>
+      <figure class="anim narrow"><div class="vwrap"><video id="pipe" src="film/fig3_live.mp4?v=1" poster="film/fig3_live.jpg?v=1" muted loop playsinline preload="metadata" aria-label="Simulation pipeline, running"></video><button class="snd" id="pipe-snd" type="button" aria-label="Sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></div><figcaption>Simulation pipeline.</figcaption></figure>
+      <figure class="anim"><video id="arch" src="film/arch.mp4?v=3" loop poster="film/arch_last.jpg?v=3" muted playsinline preload="metadata" aria-label="Architecture of GRAVITY, step by step"></video><figcaption>Architecture of GRAVITY.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -193,6 +199,18 @@ h2.sec { font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.035em; line-heig
 
   G.wall(document.getElementById("wall"), { tile: 240, rows: 4 });
 })();
+</script>
+<script>
+/* the architecture builds itself, holds the finished figure for 2.5 s and starts again, while it is on screen */
+(()=>{const v=document.getElementById('arch'); if(!v) return;
+ new IntersectionObserver(es=>{ if(es[0].isIntersecting){ const p=v.play(); if(p) p.catch(()=>{}); } else v.pause(); },{threshold:0.3}).observe(v);
+ v.addEventListener('click',()=>{ v.currentTime=0; const p=v.play(); if(p) p.catch(()=>{}); });})();
+</script>
+<script>
+/* the pipeline runs while it is on screen, muted until its sound button is pressed (one sound at a time on the page) */
+(()=>{const v=document.getElementById('pipe'), b=document.getElementById('pipe-snd'); if(!v) return;
+ new IntersectionObserver(es=>{ if(es[0].isIntersecting){ const p=v.play(); if(p) p.catch(()=>{}); } else { v.pause(); v.muted=true; b.setAttribute('aria-pressed','false'); } },{threshold:0.3}).observe(v);
+ b.addEventListener('click',()=>{ v.muted=!v.muted; b.setAttribute('aria-pressed', String(!v.muted)); if(!v.muted){ v.currentTime=0; if(window.G&&G.claim) G.claim({release:()=>{v.muted=true;b.setAttribute('aria-pressed','false');}}); const p=v.play(); if(p) p.catch(()=>{}); } });})();
 </script>
 </body>
 </html>
