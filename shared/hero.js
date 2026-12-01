@@ -7,7 +7,12 @@
    (head and hair, the name, the apple on its branch, the landing and its rings). Where the film then does not reach an
    edge of the screen, the night (wave), a blurred copy of the frame (blur) or the page (screen) shows, and the film's
    own edge fades into it. The ident's last wave (ident3.wipe_comp3) is replayed here to open the page title.
-   HX.current is the last mounted hero: restart(), seek(t), play(), video. */
+   HX.current is the last mounted hero: restart(), seek(t), play(), video.
+   Asking for sound when the browser refused it (opt.ask):
+     "pill" the sound button opens into a "Play with sound" pill while the opening plays muted
+     "any"  a click or tap on the hero, or a key during the opening, plays the opening again with sound
+     "both" the two together
+   opt.refuse (previews only): act as a first-time visitor whose browser refuses sound. */
 (function () {
   const VW = 1920, VH = 1080;
   const SAFE = [140, 70, 1800, 1080];
@@ -41,6 +46,9 @@
       document.body.classList.add("hx-" + mode);
       const stage = root.querySelector(".hx-stage"), title = root.querySelector(".hx-title"), ctl = root.querySelector(".hx-ctl");
       const box = root.querySelector(".hx-box") || root;   // the film's area (on phones the title sits under it)
+      const ask = opt.ask || "", pill = ask === "pill" || ask === "both", any = ask === "any" || ask === "both";
+      root.classList.toggle("pill", pill); root.classList.toggle("any", any);
+      let asking = false;   // the browser refused sound and the visitor has not turned it on yet
       const v = document.createElement("video");
       Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: mode !== "wave" });
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
@@ -169,32 +177,55 @@
       addEventListener("scroll", () => document.body.classList.toggle("hx-scrolled", scrollY > 40), { passive: true });
 
       const sound = ctl.querySelector(".hx-sound"), replay = ctl.querySelector(".hx-replay");
-      sound.innerHTML = ICON.off; replay.innerHTML = ICON.replay;
+      const SAY = pill ? '<span class="hx-say">Play with sound</span>' : "";
+      sound.innerHTML = ICON.off + SAY; replay.innerHTML = ICON.replay;
       if (mode !== "wave") replay.remove();
       let api = null;
       const setSound = on => {
-        v.muted = !on; sound.innerHTML = on ? ICON.on : ICON.off; sound.classList.toggle("on", on);
-        if (on) { sound.classList.remove("nudge"); if (window.G && G.claim) G.claim(api); }
+        v.muted = !on; sound.innerHTML = on ? ICON.on : ICON.off + SAY; sound.classList.toggle("on", on);
+        if (on) { sound.classList.remove("nudge"); asking = false; root.classList.remove("asking"); if (window.G && G.claim) G.claim(api); }
       };
       const toEnd = () => { v.currentTime = mode === "wave" ? IDENT - 0.01 : 6; frame(); };
-      const start = withSound => {
+      // sound refused before any interaction: play muted, point at the sound button and ask for sound
+      const refused = () => {
+        setSound(false); sound.classList.add("nudge"); asking = true; root.classList.add("asking");
+        const q = v.play(); if (q) q.catch(toEnd);
+      };
+      const start = (withSound, auto) => {
+        if (auto && withSound && opt.refuse) { v.currentTime = 0; first = true; refused(); return; }
         setSound(!!withSound); v.currentTime = 0; first = true;
         const p = v.play();
-        if (p) p.catch(() => {
-          if (!v.muted) {          // sound refused before any interaction: play muted and point at the sound button
-            setSound(false); sound.classList.add("nudge");
-            const q = v.play(); if (q) q.catch(toEnd);
-          } else toEnd();
-        });
+        if (p) p.catch(() => { if (!v.muted) refused(); else toEnd(); });
       };
       sound.onclick = () => { if (v.muted) start(true); else setSound(false); };
       replay.onclick = () => start(!v.muted);
+
+      // "any": the first click or tap on the hero (not on a button or link) plays the opening again with sound, and so
+      // does a key pressed while the opening plays. Restarting, not unmuting in place: the opening lasts 4.3 s, so a
+      // click after the apple's hit would otherwise miss most of its sound.
+      if (any) {
+        const busy = el => el && el.closest && el.closest("a, button, input, select, textarea, label, summary, [role=button], [contenteditable]");
+        const NAV = new Set(["Tab", "Escape", "Shift", "Control", "Alt", "Meta", "CapsLock", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"]);
+        root.addEventListener("click", e => {
+          if (!asking || busy(e.target)) return;
+          if (window.getSelection && String(getSelection())) return;   // selecting text, not asking for sound
+          start(true);
+        });
+        addEventListener("keydown", e => {
+          if (!asking || e.metaKey || e.ctrlKey || e.altKey || NAV.has(e.key)) return;
+          if (v.ended || v.currentTime >= IDENT - 0.05) return;           // keys count only while the opening plays
+          const a = document.activeElement; if (a && a !== document.body && busy(a)) return;
+          const r = root.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) return;
+          if (e.key === " ") e.preventDefault();
+          start(true);
+        }, true);
+      }
 
       api = { video: v, restart: () => start(false), seek: t => { v.pause(); v.currentTime = t; }, play: () => v.play(), release: () => setSound(false), layout };
 
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         v.addEventListener("loadedmetadata", () => { v.currentTime = mode === "wave" ? IDENT - 0.01 : 6; }, { once: true });
-      } else start(!!opt.sound);
+      } else start(!!opt.sound, true);
 
       HX.current = api;
       return api;

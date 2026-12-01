@@ -15,8 +15,10 @@
 
 .hx-title { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; pointer-events: none; clip-path: circle(0px at 50% 50%); }
 .hx-title > * { pointer-events: auto; }
-.hx-title.fade { clip-path: none; opacity: 0; transition: opacity .9s; }
-.hx.done .hx-title.fade { opacity: 1; }
+/* .fade (title and wall fade in where the wave cannot open them, e.g. phones) fades only on the way in: hero.js sets
+   .fade after the first style pass, and a transition there faded the wall OUT over the opening's first second */
+.hx-title.fade { clip-path: none; opacity: 0; }
+.hx.done .hx-title.fade { opacity: 1; transition: opacity .9s; }
 .hx-title h1 { font-size: clamp(60px, 12vw, 176px); letter-spacing: -.05em; line-height: .9; margin: 0; }
 .hx-title { color: var(--hx-ink); }
 .hx-title p { font-size: clamp(17px, 2vw, 24px); color: var(--hx-ink2); margin: 20px 0 32px; letter-spacing: -.015em; }
@@ -28,8 +30,8 @@
 
 /* wave: the end state, the IsaacWave wall under a veil of the visitor's theme (opened by the same circle as the title) */
 .hx-end { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--hx-base); clip-path: circle(0px at 50% 50%); }
-.hx-end.fade { clip-path: none; opacity: 0; transition: opacity .9s; }
-.hx.done .hx-end.fade { opacity: 1; }
+.hx-end.fade { clip-path: none; opacity: 0; }
+.hx.done .hx-end.fade { opacity: 1; transition: opacity .9s; }
 /* exactly 8 x 8 clips filling the film's box under the 48 px bar: nothing is cut at an edge, the count never changes */
 .hx-wall { position: absolute; inset: 48px 0 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); }
 .hx-tile { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: center / cover no-repeat; }
@@ -52,6 +54,16 @@
 /* sound was refused by the browser: the button breathes until pressed */
 .hx-ctl button.nudge { animation: hx-nudge 1.6s ease-in-out infinite; }
 @keyframes hx-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); } 50% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+/* asking for sound (hero.js opt.ask): the sound button can open into a pill; the icon keeps its place, the label slides out to the left */
+.hx-ctl .hx-sound { width: auto; min-width: 44px; padding: 0 12px; border-radius: 22px; transition: background .35s, color .35s, padding .45s cubic-bezier(.3,.7,.2,1); }
+.hx-ctl .hx-sound svg { flex: none; }
+.hx-say { display: inline-block; max-width: 0; margin-left: 0; overflow: hidden; white-space: nowrap; opacity: 0; font: 600 15px/44px Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; transition: max-width .45s cubic-bezier(.3,.7,.2,1), margin .45s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+/* "pill": open while the opening plays muted; back to the round button once the wave has opened the title (hover opens it again) */
+.hx.asking.pill:not(.done) .hx-ctl .hx-sound, .hx.asking.pill .hx-ctl .hx-sound:hover { background: rgba(255,255,255,.94); color: #1d1d1f; padding-right: 18px; }
+.hx.asking.pill:not(.done) .hx-say, .hx.asking.pill .hx-sound:hover .hx-say { max-width: 170px; margin-left: 8px; opacity: 1; }
+:root[data-theme=light] .hx.done.asking.pill .hx-ctl .hx-sound:hover { background: #1d1d1f; color: #fff; }
+/* "any": the whole hero is the button until the sound is on */
+.hx.asking.any { cursor: pointer; }
 .hx-ctl svg { width: 20px; height: 20px; }
 .hx-ctl .hx-replay { opacity: 0; pointer-events: none; transition: opacity .5s; }
 .hx.done .hx-ctl .hx-replay { opacity: 1; pointer-events: auto; }
