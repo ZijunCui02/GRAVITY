@@ -44,6 +44,9 @@
       const mode = opt.mode;
       root.dataset.mode = mode;
       document.body.classList.add("hx-" + mode);
+      // the opening is about to play: the bar takes its night colours from the first frame on (the page's <body> also
+      // carries hx-quiet, so the first paint is right before the film has loaded); frame() clears it at the end
+      if (mode === "wave" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.classList.add("hx-quiet");
       const stage = root.querySelector(".hx-stage"), title = root.querySelector(".hx-title"), ctl = root.querySelector(".hx-ctl");
       const box = root.querySelector(".hx-box") || root;   // the film's area (on phones the title sits under it)
       const ask = opt.ask || "", pill = ask === "pill" || ask === "both", any = ask === "any" || ask === "both";

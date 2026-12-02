@@ -68,8 +68,14 @@
 .hx-ctl .hx-replay { opacity: 0; pointer-events: none; transition: opacity .5s; }
 .hx.done .hx-ctl .hx-replay { opacity: 1; pointer-events: auto; }
 
-.bar { transition: opacity .6s, background .4s; }
-body.hx-quiet .bar { opacity: 0; pointer-events: none; }
+/* the bar stays on through the opening (user, 2026-12-02: visitors must always be able to navigate); where it lies
+   over the film it takes the night's colours whatever the theme, and goes back to the theme once the title is open */
+.bar { transition: background .4s, color .4s, border-color .4s; }
+@media (min-width: 641px) {
+  body.hx-quiet .bar { background: rgba(10,8,15,.55); border-bottom-color: rgba(255,255,255,.06); color: #f5f5f7; }
+  body.hx-quiet .bar nav { color: #d2d2d7; }
+  body.hx-quiet .bar nav a:hover { color: #fff; }
+}
 .hx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* blur: no title over the film (the film has its own); the two buttons come up while the film's title card is on */
@@ -96,7 +102,7 @@ body.hx-blur.hx-scrolled .bar { background: rgba(0,0,0,.62); -webkit-backdrop-fi
 .hx[data-mode=wave] .hx-box { background: var(--night); overflow: hidden; }
 /* phones: the film is a 16:9 band under the bar and the title sits under the band, on the page */
 @media (max-width: 640px) {
-  .hx[data-mode=wave] { height: auto; overflow: visible; background: transparent; padding-top: 48px; }
+  .hx[data-mode=wave] { height: auto; overflow: visible; background: transparent; padding-top: 82px; }   /* the bar and its link row */
   .hx[data-mode=wave] .hx-box { position: relative; inset: auto; height: 56.25vw; }
   .hx[data-mode=wave] .hx-wall { inset: 0; }
   .hx[data-mode=wave] .hx-title { position: relative; inset: auto; clip-path: none !important; opacity: 1 !important; padding: 24px 20px 6px; }
