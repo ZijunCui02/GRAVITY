@@ -193,7 +193,7 @@ h2.sec { font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.035em; line-heig
     let t = null; try { t = localStorage.getItem("gravity-theme"); } catch (e) {}
     if (!t) document.documentElement.dataset.theme = sysTheme();
   });
-  document.getElementById("film").onclick = () => G.film("results/GRAVITY_tldr.mp4", "results/assets/media/tldr_poster.jpg");
+  document.getElementById("film").onclick = () => G.film("film/gravity_film.mp4?v=f7abccd7", "film/gravity_film_poster.jpg?v=ab9db0f3");
 
   RS.mount(document.getElementById("rs"), { images: "results/assets/media/", videos: "media_web/" });
 
