@@ -47,20 +47,27 @@
       const mode = opt.mode;
       root.dataset.mode = mode;
       document.body.classList.add("hx-" + mode);
+      // A returning visitor (opt.once) or one who asked for reduced motion opens on the title, and stays there until
+      // replay or the sound button plays the opening: "skipped" holds the done state even before the film has loaded,
+      // when its time still reads 0 (a layout then used to drop the title for a moment and show the film's first frame).
+      const once = !!opt.once && mode === "wave";
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let seen = false;
+      if (once) { try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) { /* storage blocked: play it */ } }
+      let skipped = mode === "wave" && (reduced || seen);
       // the opening is about to play: the bar takes its night colours from the first frame on (the page's <body> also
       // carries hx-quiet, so the first paint is right before the film has loaded); frame() clears it at the end
-      if (mode === "wave" && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.classList.add("hx-quiet");
+      if (mode === "wave") document.body.classList.toggle("hx-quiet", !skipped);
       const stage = root.querySelector(".hx-stage"), title = root.querySelector(".hx-title"), ctl = root.querySelector(".hx-ctl");
       const box = root.querySelector(".hx-box") || root;   // the film's area (on phones the title sits under it)
       const ask = opt.ask || "", pill = ask === "pill" || ask === "both", any = ask === "any" || ask === "both";
       root.classList.toggle("pill", pill); root.classList.toggle("any", any);
       let asking = false;   // the browser refused sound and the visitor has not turned it on yet
-      const once = !!opt.once && mode === "wave";
       let played = false;   // the opening has really played (not jumped to its end), so this visit counts as seen
       const v = document.createElement("video");
       Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: mode !== "wave" });
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-      if (opt.poster) v.poster = opt.poster;
+      if (opt.poster && !skipped) v.poster = opt.poster;     // no first frame to flash on a visit that skips it
       v.src = opt.src;
       stage.append(v);
       if (mode === "screen") stage.append(ctl);
@@ -157,7 +164,7 @@
         const t = v.currentTime;
         if (g && v.readyState >= 2) { try { g.drawImage(v, 0, 0, BW, BH); soften(); } catch (e) { /* not ready */ } }
         if (mode === "wave") {
-          const done = v.ended || t >= WAVE.end;
+          const done = skipped || v.ended || t >= WAVE.end;
           if (done && once && played) { try { localStorage.setItem(SEEN, "1"); } catch (e) { /* storage blocked */ } }
           root.classList.toggle("done", done);
           wallPlay(done || t >= WAVE.t0);
@@ -181,7 +188,7 @@
       ["play", "seeked", "ended", "loadeddata", "pause"].forEach(e => v.addEventListener(e, () => { frame(); if (e === "play" && !("requestVideoFrameCallback" in v)) requestAnimationFrame(tick); }));
       if ("requestVideoFrameCallback" in v) v.requestVideoFrameCallback(tick);
       new ResizeObserver(layout).observe(box);
-      if (end) new IntersectionObserver(es => { inView = es[0].isIntersecting; wallPlay(v.ended || v.currentTime >= WAVE.t0); }).observe(root);
+      if (end) new IntersectionObserver(es => { inView = es[0].isIntersecting; wallPlay(skipped || v.ended || v.currentTime >= WAVE.t0); }).observe(root);
       addEventListener("resize", layout);
       layout();
       addEventListener("scroll", () => document.body.classList.toggle("hx-scrolled", scrollY > 40), { passive: true });
@@ -202,6 +209,7 @@
         const q = v.play(); if (q) q.catch(toEnd);
       };
       const start = (withSound, auto) => {
+        skipped = false;
         if (auto && withSound && opt.refuse) { v.currentTime = 0; first = true; refused(); return; }
         setSound(!!withSound); v.currentTime = 0; first = true;
         const p = v.play();
@@ -233,14 +241,12 @@
 
       api = { video: v, restart: () => start(false), seek: t => { v.pause(); v.currentTime = t; }, play: () => v.play(), release: () => setSound(false), layout };
 
-      let seen = false;
-      if (once) { try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) { /* storage blocked: play it */ } }
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        v.addEventListener("loadedmetadata", () => { v.currentTime = mode === "wave" ? IDENT - 0.01 : 6; }, { once: true });
-      } else if (seen) {                     // a returning visitor: the page opens on the title at once
+      if (skipped) {                         // the page opens on the title at once (see "skipped" above)
         root.classList.add("done"); clip("none"); quiet(false); wallPlay(true);
-        const atEnd = () => { v.currentTime = IDENT - 0.01; };
+        const atEnd = () => { if (skipped) v.currentTime = IDENT - 0.01; };
         if (v.readyState >= 1) atEnd(); else v.addEventListener("loadedmetadata", atEnd, { once: true });
+      } else if (reduced) {
+        v.addEventListener("loadedmetadata", () => { v.currentTime = 6; }, { once: true });
       } else start(!!opt.sound, true);
 
       HX.current = api;
