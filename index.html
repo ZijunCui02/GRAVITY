@@ -120,6 +120,17 @@ html { scroll-padding-top: 48px; }
 .figs .snd svg { width: 20px; height: 20px; }
 .figs .snd .on { display: none; } .figs .snd[aria-pressed="true"] .on { display: inline; } .figs .snd[aria-pressed="true"] .off { display: none; }
 .figs figure.narrow figcaption { max-width: 860px; margin: 10px auto 0; }
+/* the arXiv author block under the subtitle, sized in the film's frame like the title (floors for phones) */
+.hx-authors { margin: 0 0 calc(34px * var(--s, 1)); }
+.hx-names { font-size: max(14px, calc(36px * var(--s, 1))); font-weight: 500; color: var(--hx-ink); line-height: 1.45; letter-spacing: -.01em; }
+.hx-names a { color: inherit; text-decoration: none; }
+.hx-names a:hover { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.hx-affs { font-size: max(12px, calc(30px * var(--s, 1))); color: var(--hx-ink2); line-height: 1.55; margin-top: calc(10px * var(--s, 1)); }
+.hx-names span, .hx-affs span { display: inline-block; white-space: nowrap; margin: 0 .4em; }
+.hx-authors sup { font-size: .58em; margin-left: .08em; }
+.hx-affs sup { margin: 0 .1em 0 0; }
+.hx[data-mode=wave] .hx-title p { font-size: max(16px, calc(42px * var(--s, 1))); color: var(--hx-ink); margin: calc(20px * var(--s, 1)) 0 calc(30px * var(--s, 1)); }
+@media (max-width: 640px) { .hx-names br { display: none; } }   /* on phones the names flow freely, no orphan */
 </style>
 </head>
 <body class="hx-quiet">
@@ -137,11 +148,14 @@ html { scroll-padding-top: 48px; }
   <div class="hx-title">
     <h1>GRAVITY</h1>
     <p>Physically grounded audio-visual object removal.</p>
+    <div class="hx-authors">
+      <div class="hx-names"><span><a href="https://zijuncui.com/" target="_blank" rel="noopener">Zijun Cui</a><sup>1</sup></span> <span><a href="https://weiguopian.github.io/" target="_blank" rel="noopener">Weiguo Pian</a><sup>2,3,*</sup></span> <span><a href="https://kaiw7.github.io/" target="_blank" rel="noopener">Kai Wang</a><sup>4,*</sup></span> <span><a href="https://sakshamsingh1.github.io/" target="_blank" rel="noopener">Saksham Singh Kushwaha</a><sup>1,*</sup></span><br><span><a href="https://sayannag.github.io/" target="_blank" rel="noopener">Sayan Nag</a><sup>5</sup></span> <span><a href="https://livreq.github.io/" target="_blank" rel="noopener">Qi Chen</a><sup>2,3</sup></span> <span><a href="https://kuldeepkulkarni.github.io/" target="_blank" rel="noopener">Kuldeep Kulkarni</a><sup>5,&dagger;</sup></span> <span><a href="https://www.yapengtian.com/" target="_blank" rel="noopener">Yapeng Tian</a><sup>1,&dagger;</sup></span></div>
+      <div class="hx-affs"><span><sup>1</sup>University of Texas at Dallas</span> <span><sup>2</sup>ELLIS Institute Finland</span> <span><sup>3</sup>Aalto University</span> <span><sup>4</sup>University of Toronto</span> <span><sup>5</sup>Adobe Research</span><br><span><sup>*</sup>Equal contribution</span> <span><sup>&dagger;</sup>Equal advising</span></div>
+    </div>
     <div class="hx-btns">
       <button class="pillbtn" id="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>Watch the film</button>
       <a class="pillbtn ghost" href="https://huggingface.co/datasets/ZijunCui/IsaacWave"><img src="img/hf-logo.png" alt="">IsaacWave</a>
     </div>
-    <div class="hx-cue">Scroll for results</div>
   </div>
 </div>
 
@@ -188,10 +202,10 @@ html { scroll-padding-top: 48px; }
 <script src="shared/data.js"></script>
 <script src="shared/core.js"></script>
 <script src="shared/results.js?v=2"></script>
-<script src="shared/hero.js?v=13"></script>
+<script src="shared/hero.js?v=14"></script>
 <script>
 (function () {
-  HX.mount(document.getElementById("top"), { mode: "wave", src: "film/ident_night.mp4", poster: "film/ident_poster.jpg", sound: true, wall: window.WALL, media: "results/assets/media/", ask: "both" });
+  HX.mount(document.getElementById("top"), { mode: "wave", src: "film/ident_night.mp4", poster: "film/ident_poster.jpg", sound: true, wall: window.WALL, media: "results/assets/media/", ask: "both", once: true });
   /* day / night switch: follows the system until the visitor picks; picking the system's own mode goes back to following it */
   const sysTheme = () => matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   document.getElementById("theme").onclick = () => {

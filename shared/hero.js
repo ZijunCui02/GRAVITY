@@ -12,7 +12,9 @@
      "pill" the sound button opens into a "Play with sound" pill while the opening plays muted
      "any"  a click or tap on the hero, or a key during the opening, plays the opening again with sound
      "both" the two together
-   opt.refuse (previews only): act as a first-time visitor whose browser refuses sound. */
+   opt.refuse (previews only): act as a first-time visitor whose browser refuses sound.
+   opt.once (wave): play the opening only on a visitor's first visit (remembered in this browser once it has played to
+   the end); later visits open on the title, and the replay and sound buttons play it again. */
 (function () {
   const VW = 1920, VH = 1080;
   const SAFE = [140, 70, 1800, 1080];
@@ -24,6 +26,7 @@
     replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/><path fill="currentColor" d="M4.5 4.5v5h5z"/></svg>',
   };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const SEEN = "gravity-opening-seen";
 
   function fit(W, H) {
     const sc = Math.min(W / VW, H / VH), sv = Math.max(W / VW, H / VH);
@@ -52,6 +55,8 @@
       const ask = opt.ask || "", pill = ask === "pill" || ask === "both", any = ask === "any" || ask === "both";
       root.classList.toggle("pill", pill); root.classList.toggle("any", any);
       let asking = false;   // the browser refused sound and the visitor has not turned it on yet
+      const once = !!opt.once && mode === "wave";
+      let played = false;   // the opening has really played (not jumped to its end), so this visit counts as seen
       const v = document.createElement("video");
       Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: mode !== "wave" });
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
@@ -153,6 +158,7 @@
         if (g && v.readyState >= 2) { try { g.drawImage(v, 0, 0, BW, BH); soften(); } catch (e) { /* not ready */ } }
         if (mode === "wave") {
           const done = v.ended || t >= WAVE.end;
+          if (done && once && played) { try { localStorage.setItem(SEEN, "1"); } catch (e) { /* storage blocked */ } }
           root.classList.toggle("done", done);
           wallPlay(done || t >= WAVE.t0);
           quiet(!done);
@@ -171,6 +177,7 @@
         frame();
         if ("requestVideoFrameCallback" in v) v.requestVideoFrameCallback(tick); else if (!v.paused) requestAnimationFrame(tick);
       };
+      v.addEventListener("playing", () => { played = true; });
       ["play", "seeked", "ended", "loadeddata", "pause"].forEach(e => v.addEventListener(e, () => { frame(); if (e === "play" && !("requestVideoFrameCallback" in v)) requestAnimationFrame(tick); }));
       if ("requestVideoFrameCallback" in v) v.requestVideoFrameCallback(tick);
       new ResizeObserver(layout).observe(box);
@@ -226,8 +233,14 @@
 
       api = { video: v, restart: () => start(false), seek: t => { v.pause(); v.currentTime = t; }, play: () => v.play(), release: () => setSound(false), layout };
 
+      let seen = false;
+      if (once) { try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) { /* storage blocked: play it */ } }
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         v.addEventListener("loadedmetadata", () => { v.currentTime = mode === "wave" ? IDENT - 0.01 : 6; }, { once: true });
+      } else if (seen) {                     // a returning visitor: the page opens on the title at once
+        root.classList.add("done"); clip("none"); quiet(false); wallPlay(true);
+        const atEnd = () => { v.currentTime = IDENT - 0.01; };
+        if (v.readyState >= 1) atEnd(); else v.addEventListener("loadedmetadata", atEnd, { once: true });
       } else start(!!opt.sound, true);
 
       HX.current = api;
