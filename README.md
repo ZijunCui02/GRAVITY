@@ -15,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.00215">Paper</a> ·
   <a href="https://zijuncui.com/GRAVITY/">Project page</a> ·
   <a href="https://zijuncui.com/GRAVITY/results/">Results</a> ·
   <a href="https://huggingface.co/datasets/ZijunCui/IsaacWave">Dataset</a>
@@ -51,7 +52,7 @@ pairs = load_dataset("ZijunCui/IsaacWave", "pairs", split="test", streaming=True
 @article{cui2026gravity,
   title   = {GRAVITY: Physically Grounded Audio-Visual Object Removal},
   author  = {Cui, Zijun and Pian, Weiguo and Wang, Kai and Kushwaha, Saksham Singh and Nag, Sayan and Chen, Qi and Kulkarni, Kuldeep and Tian, Yapeng},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.00215},
   year    = {2026}
 }
 ```
