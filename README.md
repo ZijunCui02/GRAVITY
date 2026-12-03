@@ -81,13 +81,10 @@ pairs = load_dataset("ZijunCui/IsaacWave", "pairs", split="test", streaming=True
 ## Citation
 
 ```bibtex
-@misc{cui2026gravityphysicallygroundedaudiovisual,
-      title={GRAVITY: Physically Grounded Audio-Visual Object Removal}, 
-      author={Zijun Cui and Weiguo Pian and Kai Wang and Saksham Singh Kushwaha and Sayan Nag and Qi Chen and Kuldeep Kulkarni and Yapeng Tian},
-      year={2026},
-      eprint={2612.00215},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2612.00215}, 
+@article{cui2026gravity,
+  title={GRAVITY: Physically Grounded Audio-Visual Object Removal},
+  author={Cui, Zijun and Pian, Weiguo and Wang, Kai and Kushwaha, Saksham Singh and Nag, Sayan and Chen, Qi and Kulkarni, Kuldeep and Tian, Yapeng},
+  journal={arXiv preprint arXiv:2612.00215},
+  year={2026}
 }
 ```
