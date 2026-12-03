@@ -54,7 +54,10 @@
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let seen = false;
       if (once) { try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) { /* storage blocked: play it */ } }
-      let skipped = mode === "wave" && (reduced || seen);
+      // opened at a section (/#results, as /results/ redirects): the visitor came for that section, so the opening
+      // does not play off screen, and the visit does not count as seen
+      const deep = mode === "wave" && /^#(?!top$)./.test(location.hash);
+      let skipped = mode === "wave" && (reduced || seen || deep);
       // the opening is about to play: the bar takes its night colours from the first frame on (the page's <body> also
       // carries hx-quiet, so the first paint is right before the film has loaded); frame() clears it at the end
       if (mode === "wave") document.body.classList.toggle("hx-quiet", !skipped);
